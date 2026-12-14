@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KERATON AGUNG 3D — Pengembaraan Malwapati</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#090706;color:#f5ebd6;font-family:Georgia,serif}
+#wrap{position:relative;width:100%;height:100%}
+#c{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none;display:none;flex-direction:column;justify-content:space-between;padding:10px;z-index:10}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card,.qbox{background:rgba(18,13,9,.88);border:1px solid rgba(212,175,55,.5);border-radius:10px;padding:7px 10px;min-width:165px;backdrop-filter:blur(4px)}
+.bar{width:100%;height:7px;background:#2a2018;border-radius:99px;overflow:hidden;margin-top:4px}
+#hp{height:100%;background:linear-gradient(90deg,#991b1b,#ef4444);width:100%;transition:width .15s}
+#en{height:100%;background:linear-gradient(90deg,#1d4ed8,#38bdf8);width:100%;transition:width .15s}
+.rcol{display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:auto}
+.pill{background:rgba(18,13,9,.9);border:1px solid rgba(212,175,55,.5);border-radius:99px;padding:4px 12px;font:bold 10px monospace;color:#f6dc8d}
+.mbtn{background:#241a13;border:1px solid #d4af37;color:#f6dc8d;padding:5px 9px;border-radius:7px;font:bold 10px monospace;cursor:pointer}
+#boss-wrap{display:none;position:absolute;top:76px;left:50%;transform:translateX(-50%);width:min(360px,84vw);background:rgba(20,10,15,.92);border:1px solid #c084fc;border-radius:9px;padding:6px 10px;text-align:center;z-index:12}
+#boss-hp{height:7px;background:linear-gradient(90deg,#7e22ce,#e879f9);width:100%}
+.bot{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px max(10px,env(safe-area-inset-bottom))}
+#joy{width:112px;height:112px;border-radius:50%;background:rgba(212,175,55,.15);border:2px solid rgba(212,175,55,.45);position:relative;pointer-events:auto;touch-action:none}
+#knob{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#f6dc8d,#9c7322);position:absolute;top:50%;left:50%;margin:-22px 0 0 -22px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.pad{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+.act{border-radius:50%;border:2px solid #d4af37;color:#f5ebd6;font:bold 9px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.75)}
+#b-dodge{width:50px;height:50px;background:#1e3a5f;border-color:#60a5fa}
+#b-int{width:58px;height:58px;background:#1e6b4e;border-color:#6ee7b7;opacity:.32;pointer-events:none}
+#b-int.on{opacity:1;pointer-events:auto;box-shadow:0 0 16px rgba(110,231,183,.7)}
+#b-skill{width:56px;height:56px;background:#8a3a18;border-color:#f59e0b}
+#b-atk{width:68px;height:68px;background:#991b1b;border-color:#f6dc8d;font-size:11px}
+#near-tag{position:absolute;bottom:135px;left:50%;transform:translateX(-50%);background:rgba(16,12,9,.9);border:1px solid #6ee7b7;color:#6ee7b7;padding:5px 14px;border-radius:99px;font:bold 11px monospace;display:none;z-index:12;white-space:nowrap}
+#dlg{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(640px,94vw);max-height:68vh;overflow-y:auto;background:rgba(16,11,8,.96);border:1.5px solid #d4af37;border-radius:14px;padding:12px 14px;display:none;flex-direction:column;gap:8px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.85)}
+#d-img{width:100%;height:145px;object-fit:cover;border-radius:9px;border:1px solid rgba(212,175,55,.45);display:none}
+#choices{display:flex;flex-wrap:wrap;gap:7px}
+.cbtn{background:#291e16;border:1px solid #d4af37;color:#f6dc8d;padding:8px 13px;border-radius:8px;font-size:14px;cursor:pointer}
+.modal,.scr{position:absolute;inset:0;background:rgba(8,6,5,.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
+#start{background:linear-gradient(rgba(8,6,5,.58),rgba(8,6,5,.88)),url('hero-throne.jpg') center/cover no-repeat}
+.modal{display:none;z-index:38}
+.box{width:min(760px,95vw);max-height:92vh;overflow-y:auto;background:rgba(20,15,11,.92);border:1px solid #d4af37;border-radius:14px;padding:18px;text-align:center;backdrop-filter:blur(6px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.hcard{background:#221a14;border:2px solid rgba(212,175,55,.25);border-radius:10px;padding:11px;text-align:left;cursor:pointer}
+.hcard.sel{border-color:#f6dc8d;background:#2d2016}
+.pbtn{background:linear-gradient(135deg,#d4af37,#9c7322);color:#0b0908;border:none;padding:11px 24px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;margin:4px}
+.sbtn{background:#241a13;color:#f6dc8d;border:1.5px solid #d4af37;padding:11px 20px;border-radius:99px;font-weight:700;font-size:14px;cursor:pointer;margin:4px;display:none}
+#toast{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:rgba(20,15,11,.95);border:1px solid #d4af37;color:#f6dc8d;padding:6px 14px;border-radius:99px;font:11px monospace;opacity:0;pointer-events:none;transition:opacity .25s;z-index:35;white-space:nowrap}
+#cam-btn{background:#241a13;border:1px solid #d4af37;color:#f6dc8d;padding:5px 9px;border-radius:7px;font:bold 10px monospace;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="toast"></div>
+  <div id="near-tag"></div>
+  <div id="boss-wrap"><div style="font:bold 11px monospace;color:#e879f9">BOS: KING ULAR HITAM (<span id="bhp-txt">100%</span>)</div><div class="bar"><div id="boss-hp"></div></div></div>
+  <div id="hud">
+    <div class="top">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><strong id="h-name" style="color:#f6dc8d">Aditya</strong><span id="h-wp" style="font:10px monospace;color:#fbbf24">Keris</span></div>
+          <div class="bar"><div id="hp"></div></div>
+          <div class="bar" style="height:5px"><div id="en"></div></div>
+          <div style="font:10px monospace;margin-top:4px;color:#f6dc8d">EMAS: <span id="h-gold">30</span> | KUASA: Lv.<span id="h-lvl">1</span></div>
+        </div>
+        <div class="qbox"><div style="font:9px monospace;color:#d4af37">MISI AKTIF</div><div id="q-title" style="font-size:12px;font-weight:700"></div><div id="q-desc" style="font:10px monospace;color:#cbbba0"></div></div>
+      </div>
+      <div class="rcol">
+        <div class="pill" id="z-name">KERATON AGUNG 3D</div>
+        <div style="display:flex;gap:5px">
+          <button id="cam-btn">KAMERA</button>
+          <button id="b-qlog" class="mbtn">MISI</button>
+          <button id="b-save" class="mbtn">SIMPAN</button>
+        </div>
+      </div>
+    </div>
+    <div class="bot" id="tctrl">
+      <div id="joy"><div id="knob"></div></div>
+      <div class="pad">
+        <button id="b-dodge" class="act">ELAK<br>[SHIFT]</button>
+        <button id="b-int" class="act">INTERAKSI<br>[F]</button>
+        <button id="b-skill" class="act">KUASA<br>[E]</button>
+        <button id="b-atk" class="act">SERANG<br>[SPACE]</button>
+      </div>
+    </div>
+  </div>
+  <div id="dlg">
+    <img id="d-img" src="" alt="Babak">
+    <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(212,175,55,.3);padding-bottom:4px"><strong id="d-spk" style="color:#f6dc8d"></strong><span id="d-role" style="font:10px monospace;color:#cbbba0"></span></div>
+    <div id="d-txt" style="font-size:15px;line-height:1.35"></div>
+    <div id="choices"></div>
+  </div>
+  <div id="qmodal" class="modal"><div class="box" style="max-width:480px;text-align:left"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong style="color:#f6dc8d">CATATAN MISI</strong><button id="b-cq" class="mbtn">TUTUP</button></div><div id="qlist"></div></div></div>
+  <div id="start" class="scr">
+    <div class="box">
+      <div style="font:11px monospace;letter-spacing:2px;color:#fbbf24;margin-bottom:4px">DUNIA 3D NUSANTARA</div>
+      <h1 style="color:#f6dc8d;font-size:28px">KERATON AGUNG</h1>
+      <p style="color:#e5d7be;font-size:14px">Pengembaraan Malwapati — RPG Aksi 3D</p>
+      <div class="grid" id="hgrid">
+        <div class="hcard sel" data-h="aditya"><strong style="color:#f6dc8d">Senopati Raden Aditya</strong><div style="font:10px monospace;color:#fbbf24">Keris Pusaka • Jurus Petir</div><p style="font-size:12px;color:#cbbba0">Serangan keris pantas & tenaga petir 3D.</p></div>
+        <div class="hcard" data-h="ramayudha"><strong style="color:#f6dc8d">Putera Ramayudha</strong><div style="font:10px monospace;color:#f87171">Pedang Kalingga • Aji Guntur Seta</div><p style="font-size:12px;color:#cbbba0">Tebasan padu & gelombang guntur.</p></div>
+        <div class="hcard" data-h="tribuana"><strong style="color:#f6dc8d">Ratu Tribuana</strong><div style="font:10px monospace;color:#f472b6">Tongkat Sakti • Sihir Ular Purba</div><p style="font-size:12px;color:#cbbba0">Sihir jarak jauh & penyembuhan.</p></div>
+      </div>
+      <button id="b-new" class="pbtn">PERMAINAN BAHARU 3D</button>
+      <button id="b-cont" class="sbtn">SAMBUNG PERMAINAN</button>
+    </div>
+  </div>
+  <div id="over" class="scr" style="display:none"><div class="box" style="max-width:400px"><h2 style="color:#f87171">WIRA TELAH GUGUR</h2><p style="color:#cbbba0;margin:8px 0">Gunakan ELAK [SHIFT] dan kuasa khas untuk bertahan.</p><button id="b-rsave" class="pbtn">SAMBUNG SIMPANAN</button><button id="b-rnew" class="sbtn" style="display:inline-block">MULA SEMULA</button></div></div>
+</div>
+
+<script>
+(function(){
+  var KEY='keraton_rpg_3d_v1';
+  var canvas=document.getElementById('c');
+  function dist(dx,dz){return Math.sqrt(dx*dx+dz*dz)}
+
+  // --- THREE.JS SETUP ---
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x1b120b,0.012);
+
+  var camera=new THREE.PerspectiveCamera(52,window.innerWidth/window.innerHeight,0.1,450);
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+
+  window.addEventListener('resize',function(){
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+
+  // Lights (Golden Hour Nusantara)
+  var hemiLight=new THREE.HemisphereLight(0xffdfb0,0x2a1c12,0.85);
+  scene.add(hemiLight);
+
+  var sunLight=new THREE.DirectionalLight(0xffcf87,1.45);
+  sunLight.position.set(35,55,25);
+  sunLight.castShadow=true;
+  sunLight.shadow.mapSize.width=1024;
+  sunLight.shadow.mapSize.height=1024;
+  sunLight.shadow.camera.near=1;
+  sunLight.shadow.camera.far=160;
+  var dCam=55;
+  sunLight.shadow.camera.left=-dCam;
+  sunLight.shadow.camera.right=dCam;
+  sunLight.shadow.camera.top=dCam;
+  sunLight.shadow.camera.bottom=-dCam;
+  scene.add(sunLight);
+
+  var plrLight=new THREE.PointLight(0xfbbf24,0.9,18);
+  plrLight.position.set(0,4,0);
+  scene.add(plrLight);
+
+  // Texture Loader with Fallback
+  var texLoader=new THREE.TextureLoader();
+  var texCache={};
+  function getTex(file){
+    if(texCache[file])return texCache[file];
+    var t=texLoader.load(file,function(){},undefined,function(){});
+    t.wrapS=THREE.ClampToEdgeWrapping;
+    t.wrapT=THREE.ClampToEdgeWrapping;
+    texCache[file]=t;
+    return t;
+  }
+
+  // World Group
+  var worldGrp=new THREE.Group();
+  scene.add(worldGrp);
+
+  var HEROES={
+    aditya:{id:'aditya',name:'Senopati Aditya',wp:'Keris Pusaka',st:'aditya',tun:0xf3f4f6,trm:0xd4af37,pnt:0x3b281c,skn:0xd69863,hr:0x18181b,cr:0,hp:135,spd:14.5,dmg:26,cd:.27,rng:0},
+    ramayudha:{id:'ramayudha',name:'Putera Ramayudha',wp:'Pedang Kalingga',st:'ramayudha',tun:0x991b1b,trm:0xe2e8f0,pnt:0x450a0a,skn:0xd1905c,hr:0x1c1917,cr:0,hp:160,spd:13.2,dmg:36,cd:.36,rng:0},
+    tribuana:{id:'tribuana',name:'Ratu Tribuana',wp:'Tongkat Sakti',st:'tribuana',tun:0xec4899,trm:0x10b981,pnt:0x15803d,skn:0xe5b28a,hr:0x1c1917,cr:1,hp:120,spd:14.5,dmg:25,cd:.32,rng:1}
+  };
+
+  // Skala Dunia 3D: 1 unit = 1 meter (pusat peta 0,0)
+  var AREAS={
+    keraton:{
+      title:'KERATON AGUNG MALWAPATI',w:110,h:90,
+      floorCol:0x3a281c,carpetCol:0x7f1d1d,fogCol:0x24170e,
+      skyImg:'alun-alun.jpg',
+      murals:[
+        {img:'hero-throne.jpg',x:0,y:9,z:-44,w:28,h:16,ry:0},
+        {img:'court.jpg',x:-32,y:8,z:-44,w:24,h:14,ry:0},
+        {img:'gamelan-scene.jpg',x:32,y:8,z:-44,w:24,h:14,ry:0},
+        {img:'garden.jpg',x:54,y:8,z:-8,w:26,h:14,ry:-Math.PI/2},
+        {img:'palace-courtyard.jpg',x:-54,y:8,z:-8,w:26,h:14,ry:Math.PI/2}
+      ],
+      walls:[
+        {x:0,z:-45,w:110,h:10,d:2,t:'wall'},
+        {x:-30,z:45,w:50,h:10,d:2,t:'wall'},{x:30,z:45,w:50,h:10,d:2,t:'wall'},
+        {x:-55,z:0,w:2,h:10,d:90,t:'wall'},{x:55,z:0,w:2,h:10,d:90,t:'wall'},
+        {x:0,z:-36,w:10,h:3.5,d:5,t:'throne'},
+        {x:34,z:-6,w:14,h:0.6,d:10,t:'pond'},
+        {x:-14,z:-18,w:2.2,h:11,d:2.2,t:'pillar'},{x:14,z:-18,w:2.2,h:11,d:2.2,t:'pillar'},
+        {x:-14,z:6,w:2.2,h:11,d:2.2,t:'pillar'},{x:14,z:6,w:2.2,h:11,d:2.2,t:'pillar'}
+      ],
+      objs:[
+        {id:'raja',k:'npc',s:1,name:'Raja Malwapati',role:'Pemerintah Nusantara',x:0,z:-30,r:1.4,st:'raja',tun:0x58111a,trm:0xd4af37,pnt:0x422006,skn:0xc98a55,hr:0x1c1917,cr:1,wp:'Keris Pusaka',img:'hero-queen.jpg',dlg:[
+          {txt:'King Ular Hitam bangkit di Candi Batu Purba! Tumpaskan dia untuk menyelamatkan Nusantara.',ch:[{l:'Terima Misi Utama!',n:1,act:'q_main'},{l:'Tutup',n:-1}]},
+          {txt:'Keluar melalui Gerbang Selatan menuju Alun-Alun Nusantara dan Hutan Rimba.',ch:[{l:'Menjunjung titah!',n:-1}]}
+        ]},
+        {id:'wijaya',k:'npc',s:1,name:'Senopati Wijaya',role:'Ketua Latihan',x:-28,z:-24,r:1.4,st:'aditya',tun:0x1e293b,trm:0xf59e0b,pnt:0x0f172a,skn:0xc98a55,hr:0x1c1917,cr:0,wp:'Pedang Kalingga',img:'ceremony-wide.jpg',dlg:[
+          {txt:'Hancurkan Patung Kayu Latihan di halaman barat menggunakan serangan dan kuasa khasmu!',ch:[{l:'Sahut ujian latihan!',n:1,act:'q_side'},{l:'Tutup',n:-1}]},
+          {txt:'Gunakan butang SERANG dan KUASA [E]!',ch:[{l:'Sedia!',n:-1}]}
+        ]},
+        {id:'empu',k:'npc',s:1,name:'Empu Gandring',role:'Penjaga Gudang Senjata',x:-36,z:12,r:1.4,st:'empu',tun:0x3f3f46,trm:0xf59e0b,pnt:0x18181b,skn:0xb87a4b,hr:0xd4d4d8,cr:0,wp:'Pedang Kalingga',img:'gamelan-scene.jpg',dlg:[
+          {txt:'Dengan 45 Emas, aku menempa pusakamu (+10 Serangan & +20 Nyawa Maksimum).',ch:[{l:'Naik Taraf (45 Emas)',n:1,act:'upg'},{l:'Nanti dahulu',n:-1}]},
+          {txt:'Tempaan selesai! Kuasa saktimu kini jauh lebih perkasa!',ch:[{l:'Terima kasih!',n:-1}]}
+        ]},
+        {id:'sekar',k:'npc',s:1,name:'Sekar Melati',role:'Penjaga Taman Sari',x:25,z:-12,r:1.4,st:'dayang',tun:0x0f766e,trm:0xfde047,pnt:0x115e59,skn:0xe0a97c,hr:0x1c1917,cr:0,wp:'',img:'garden.jpg',dlg:[
+          {txt:'Air kolam teratai Taman Sari memulihkan luka dan tenaga saktimu.',ch:[{l:'Pulihkan Nyawa & Tenaga',n:1},{l:'Tutup',n:-1}]},
+          {txt:'Nyawa dan tenagamu telah pulih sepenuhnya!',heal:1,ch:[{l:'Terima kasih.',n:-1}]}
+        ]},
+        {id:'tuas',k:'lever',s:1,name:'Batu Bersurat Rahsia',role:'Taman Sari',x:46,z:16,r:1.5,img:'palace-courtyard.jpg',dlg:[{txt:'Tangga rahsia ke Bilik Bawah Tanah Keraton telah terbuka di sebelah utara!',act:'secret',ch:[{l:'Tutup',n:-1}]}]},
+        {id:'p_rahsia',k:'sdoor',s:0,name:'Tangga Bilik Rahsia',role:'Laluan Tersembunyi',x:46,z:8,r:2.2,to:'bilik_rahsia',tx:0,tz:16},
+        {id:'pk1',k:'chest',s:1,name:'Peti Kamar Diraja',role:'Kamar Diraja',x:-18,z:-34,r:1.5,img:'hero-throne.jpg',dlg:[{txt:'Anda memperoleh 45 Keping Emas!',gold:45,ch:[{l:'Simpan',n:-1}]}]},
+        {id:'pk2',k:'chest',s:1,name:'Peti Gudang Senjata',role:'Gudang Senjata',x:-44,z:20,r:1.5,dlg:[{txt:'Anda memperoleh 50 Keping Emas!',gold:50,ch:[{l:'Simpan',n:-1}]}]},
+        {id:'g_sel',k:'door',s:0,name:'Gerbang Selatan (Alun-Alun)',role:'Keluar Istana',x:0,z:43,r:2.8,to:'kampung',tx:0,tz:-34}
+      ],
+      spawns:[
+        {id:'patung',dum:1,name:'Patung Kayu',x:-36,z:-16,hp:90,dmg:0,spd:0,g:25,col:0x92400e},
+        {id:'ke1',name:'Penceroboh',x:-12,z:24,hp:70,dmg:12,spd:7.5,g:20,col:0x4c1d95},
+        {id:'ke2',name:'Penceroboh',x:12,z:26,hp:70,dmg:12,spd:7.5,g:20,col:0x4c1d95},
+        {id:'ke3',name:'Pengawal Ular',x:0,z:34,hp:110,dmg:16,spd:8.2,g:35,col:0x18181b},
+        {id:'ke4',name:'Penyusup Taman',x:38,z:8,hp:80,dmg:14,spd:8.0,g:25,col:0x3b0764}
+      ]
+    },
+    bilik_rahsia:{
+      title:'BILIK RAHSIA BAWAH TANAH',w:54,h:54,
+      floorCol:0x1a1423,carpetCol:0x4c1d95,fogCol:0x120d1a,
+      skyImg:'gamelan-scene.jpg',
+      murals:[{img:'gamelan-scene.jpg',x:0,y:7,z:-26,w:26,h:13,ry:0}],
+      walls:[
+        {x:0,z:-27,w:54,h:9,d:2,t:'wall'},{x:0,z:27,w:54,h:9,d:2,t:'wall'},
+        {x:-27,z:0,w:2,h:9,d:54,t:'wall'},{x:27,z:0,w:2,h:9,d:54,t:'wall'}
+      ],
+      objs:[
+        {id:'t_naik',k:'door',s:0,name:'Tangga Naik Taman Sari',role:'Keraton',x:0,z:23,r:2.5,to:'keraton',tx:40,tz:8},
+        {id:'p_art',k:'chest',s:1,name:'Peti Pusaka Purba',role:'Khazanah',x:0,z:-16,r:1.6,img:'hero-queen.jpg',dlg:[{txt:'Anda memperoleh 100 Keping Emas!',gold:100,ch:[{l:'Ambil!',n:-1}]}]}
+      ],
+      spawns:[{id:'rg1',name:'Penjaga Batu',x:0,z:-4,hp:150,dmg:18,spd:7.2,g:50,col:0x581c87}]
+    },
+    kampung:{
+      title:'ALUN-ALUN & PERKAMPUNGAN',w:96,h:84,
+      floorCol:0x2d3b22,carpetCol:0x57432a,fogCol:0x262116,
+      skyImg:'alunalun.jpg',
+      murals:[
+        {img:'alunalun.jpg',x:0,y:9,z:-41,w:34,h:16,ry:0},
+        {img:'alun-alun.jpg',x:-47,y:9,z:0,w:32,h:16,ry:Math.PI/2},
+        {img:'ceremony-wide.jpg',x:47,y:9,z:0,w:32,h:16,ry:-Math.PI/2},
+        {img:'gate.jpg',x:0,y:9,z:41,w:28,h:15,ry:Math.PI}
+      ],
+      walls:[
+        {x:-28,z:-42,w:42,h:9,d:2,t:'wall'},{x:28,z:-42,w:42,h:9,d:2,t:'wall'},
+        {x:-28,z:42,w:42,h:9,d:2,t:'wall'},{x:28,z:42,w:42,h:9,d:2,t:'wall'},
+        {x:-48,z:-24,w:2,h:9,d:36,t:'wall'},{x:-48,z:24,w:2,h:9,d:36,t:'wall'},
+        {x:48,z:-24,w:2,h:9,d:36,t:'wall'},{x:48,z:24,w:2,h:9,d:36,t:'wall'},
+        {x:-24,z:-18,w:10,h:6,d:8,t:'house'},{x:24,z:-18,w:10,h:6,d:8,t:'house'}
+      ],
+      objs:[
+        {id:'p_ker',k:'door',s:0,name:'Utara: Gerbang Keraton Agung',role:'Istana',x:0,z:-40,r:2.8,to:'keraton',tx:0,tz:36},
+        {id:'p_hut',k:'door',s:0,name:'Selatan: Hutan Rimba Purba',role:'Hutan',x:0,z:40,r:2.8,to:'hutan',tx:0,tz:-34},
+        {id:'p_kal',k:'door',s:0,name:'Barat: Kerajaan Kalinggapura',role:'Kalinggapura',x:-45,z:0,r:2.8,to:'kalinggapura',tx:32,tz:0},
+        {id:'p_wid',k:'door',s:0,name:'Timur: Wilayah Widyantara',role:'Widyantara',x:45,z:0,r:2.8,to:'widyantara',tx:-32,tz:0},
+        {id:'mbok',k:'npc',s:1,name:'Mbok Sari',role:'Peniaga Jamu',x:-18,z:-6,r:1.4,st:'dayang',tun:0xb45309,trm:0xfde047,pnt:0x78350f,skn:0xd99b66,hr:0x1c1917,cr:0,wp:'',img:'ceremony-wide.jpg',dlg:[
+          {txt:'Jamu segar Nusantara! 20 Emas untuk pulihkan nyawa dan tenaga sepenuhnya.',ch:[{l:'Beli Jamu (20 Emas)',n:1,act:'jamu'},{l:'Tutup',n:-1}]},
+          {txt:'Segar bugar! Nyawa dan tenaga telah pulih!',ch:[{l:'Terima kasih!',n:-1}]}
+        ]},
+        {id:'pkp',k:'chest',s:1,name:'Peti Alun-Alun',role:'Simpanan',x:32,z:-12,r:1.5,dlg:[{txt:'Anda memperoleh 40 Keping Emas!',gold:40,ch:[{l:'Simpan',n:-1}]}]}
+      ],
+      spawns:[
+        {id:'kpe1',name:'Penyamun',x:-14,z:20,hp:85,dmg:15,spd:8.0,g:25,col:0x3f6212},
+        {id:'kpe2',name:'Penyamun',x:14,z:22,hp:85,dmg:15,spd:8.0,g:25,col:0x3f6212}
+      ]
+    },
+    hutan:{
+      title:'HUTAN RIMBA PURBA',w:90,h:84,
+      floorCol:0x162b1c,carpetCol:0x233824,fogCol:0x0e1c12,
+      skyImg:'garden.jpg',
+      murals:[
+        {img:'garden.jpg',x:-44,y:8,z:0,w:30,h:15,ry:Math.PI/2},
+        {img:'gate.jpg',x:0,y:9,z:41,w:30,h:16,ry:Math.PI}
+      ],
+      walls:[
+        {x:-26,z:-42,w:40,h:9,d:2,t:'wall'},{x:26,z:-42,w:40,h:9,d:2,t:'wall'},
+        {x:-26,z:42,w:40,h:9,d:2,t:'wall'},{x:26,z:42,w:40,h:9,d:2,t:'wall'},
+        {x:-45,z:0,w:2,h:9,d:84,t:'wall'},{x:45,z:0,w:2,h:9,d:84,t:'wall'},
+        {x:-22,z:4,w:18,h:0.6,d:8,t:'pond'},{x:22,z:4,w:18,h:0.6,d:8,t:'pond'}
+      ],
+      objs:[
+        {id:'ph_kp',k:'door',s:0,name:'Utara: Alun-Alun Nusantara',role:'Kampung',x:0,z:-40,r:2.8,to:'kampung',tx:0,tz:34},
+        {id:'ph_cd',k:'door',s:0,name:'Selatan: Gerbang Candi Purba',role:'Sarang Bos',x:0,z:40,r:2.8,to:'candi',tx:0,tz:-32},
+        {id:'pht',k:'chest',s:1,name:'Peti Rimba',role:'Khazanah',x:-34,z:22,r:1.5,dlg:[{txt:'Anda memperoleh 65 Keping Emas!',gold:65,ch:[{l:'Simpan',n:-1}]}]}
+      ],
+      spawns:[
+        {id:'hte1',name:'Harimau Bayang',x:-16,z:-12,hp:115,dmg:18,spd:9.2,g:35,col:0x9a3412},
+        {id:'hte2',name:'Ular Tedung',x:16,z:-10,hp:105,dmg:17,spd:8.8,g:30,col:0x166534},
+        {id:'hte3',name:'Penjaga Rimba',x:0,z:18,hp:130,dmg:20,spd:8.5,g:40,col:0x3b0764}
+      ]
+    },
+    candi:{
+      title:'CANDI BATU PURBA',w:84,h:80,
+      floorCol:0x26221f,carpetCol:0x3b183d,fogCol:0x17111a,
+      skyImg:'gate.jpg',
+      murals:[
+        {img:'gate.jpg',x:0,y:10,z:-39,w:34,h:18,ry:0},
+        {img:'hero-throne.jpg',x:-41,y:9,z:-10,w:28,h:15,ry:Math.PI/2},
+        {img:'hero-queen.jpg',x:41,y:9,z:-10,w:28,h:15,ry:-Math.PI/2}
+      ],
+      walls:[
+        {x:-24,z:-40,w:36,h:10,d:2,t:'wall'},{x:24,z:-40,w:36,h:10,d:2,t:'wall'},
+        {x:0,z:40,w:84,h:10,d:2,t:'wall'},
+        {x:-42,z:0,w:2,h:10,d:80,t:'wall'},{x:42,z:0,w:2,h:10,d:80,t:'wall'},
+        {x:-16,z:-14,w:2.6,h:12,d:2.6,t:'pillar'},{x:16,z:-14,w:2.6,h:12,d:2.6,t:'pillar'}
+      ],
+      objs:[
+        {id:'pc_ht',k:'door',s:0,name:'Utara: Keluar ke Hutan Rimba',role:'Hutan',x:0,z:-38,r:2.8,to:'hutan',tx:0,tz:34},
+        {id:'pcd',k:'chest',s:1,name:'Peti Artifak Agung',role:'Khazanah',x:0,z:30,r:1.7,img:'hero-throne.jpg',dlg:[{txt:'Anda memperoleh 150 Keping Emas Diraja!',gold:150,ch:[{l:'Syukur!',n:-1}]}]}
+      ],
+      spawns:[
+        {id:'cd1',name:'Arca Candi',x:-14,z:-4,hp:140,dmg:20,spd:7.5,g:45,col:0x44403c},
+        {id:'cd2',name:'Arca Candi',x:14,z:-4,hp:140,dmg:20,spd:7.5,g:45,col:0x44403c},
+        {id:'boss_ular',boss:1,name:'King Ular Hitam',x:0,z:18,hp:650,dmg:25,spd:8.6,g:250,col:0x09090b}
+      ]
+    },
+    kalinggapura:{
+      title:'KERAJAAN KALINGGAPURA',w:76,h:64,
+      floorCol:0x331b1e,carpetCol:0x78350f,fogCol:0x241214,
+      skyImg:'court.jpg',
+      murals:[{img:'court.jpg',x:0,y:8,z:-31,w:30,h:15,ry:0}],
+      walls:[
+        {x:0,z:-32,w:76,h:9,d:2,t:'wall'},{x:0,z:32,w:76,h:9,d:2,t:'wall'},
+        {x:-38,z:0,w:2,h:9,d:64,t:'wall'},
+        {x:38,z:-20,w:2,h:9,d:26,t:'wall'},{x:38,z:20,w:2,h:9,d:26,t:'wall'}
+      ],
+      objs:[
+        {id:'pkl_kp',k:'door',s:0,name:'Timur: Alun-Alun Nusantara',role:'Kampung',x:36,z:0,r:2.8,to:'kampung',tx:-38,tz:0},
+        {id:'jayasena',k:'npc',s:1,name:'Patih Jayasena',role:'Panglima Kalinggapura',x:-22,z:0,r:1.4,st:'ramayudha',tun:0x7f1d1d,trm:0xfacc15,pnt:0x1c1917,skn:0xc98a55,hr:0x1c1917,cr:0,wp:'Pedang Kalingga',img:'court.jpg',dlg:[{txt:'Kalinggapura sentiasa menyokong Malwapati! Ambillah bekalan emas di peti utara.',ch:[{l:'Terima kasih!',n:-1}]}]},
+        {id:'pkl',k:'chest',s:1,name:'Peti Kalinggapura',role:'Bantuan',x:-26,z:-22,r:1.5,dlg:[{txt:'Anda menerima 60 Keping Emas!',gold:60,ch:[{l:'Simpan',n:-1}]}]}
+      ],
+      spawns:[{id:'kle1',name:'Perisik Bayang',x:6,z:0,hp:110,dmg:17,spd:8.4,g:35,col:0x4c1d95}]
+    },
+    widyantara:{
+      title:'WILAYAH WIDYANTARA',w:76,h:64,
+      floorCol:0x182b33,carpetCol:0x0e7490,fogCol:0x101e24,
+      skyImg:'palace-courtyard.jpg',
+      murals:[{img:'palace-courtyard.jpg',x:0,y:8,z:-31,w:30,h:15,ry:0}],
+      walls:[
+        {x:0,z:-32,w:76,h:9,d:2,t:'wall'},{x:0,z:32,w:76,h:9,d:2,t:'wall'},
+        {x:38,z:0,w:2,h:9,d:64,t:'wall'},
+        {x:-38,z:-20,w:2,h:9,d:26,t:'wall'},{x:-38,z:20,w:2,h:9,d:26,t:'wall'},
+        {x:14,z:-8,w:14,h:0.6,d:10,t:'pond'}
+      ],
+      objs:[
+        {id:'pwd_kp',k:'door',s:0,name:'Barat: Alun-Alun Nusantara',role:'Kampung',x:-36,z:0,r:2.8,to:'kampung',tx:38,tz:0},
+        {id:'resi',k:'npc',s:1,name:'Resi Dharmapala',role:'Cendekiawan Widyantara',x:6,z:-6,r:1.4,st:'empu',tun:0x0e7490,trm:0xfde047,pnt:0x164e63,skn:0xd99b66,hr:0xf3f4f6,cr:0,wp:'Tongkat Sakti',img:'palace-courtyard.jpg',dlg:[{txt:'Telaga biru kami memulihkan nyawa dan tenagamu.',ch:[{l:'Pulihkan Nyawa & Tenaga',n:1},{l:'Tutup',n:-1}]},{txt:'Nyawa dan tenaga saktimu kini penuh!',heal:1,ch:[{l:'Terima kasih.',n:-1}]}]},
+        {id:'pwd',k:'chest',s:1,name:'Peti Widyantara',role:'Khazanah',x:26,z:-22,r:1.5,dlg:[{txt:'Anda memperoleh 60 Keping Emas!',gold:60,ch:[{l:'Simpan',n:-1}]}]}
+      ],
+      spawns:[{id:'wde1',name:'Bajak Bayang',x:-4,z:12,hp:110,dmg:17,spd:8.4,g:35,col:0x1e3a8a}]
+    }
+  };
+
+  var selHero='aditya',state='START',areaId='keraton',gold=30,lvl=1,chests={},secret=0,dead={},modalOpen=0,camMode=0,
+      quests={main:{t:'Ancaman King Ular Hitam',d:'Hadap Raja Malwapati di Singgahsana',st:'BARU'},side:{t:'Ujian Pendekar Istana',d:'Temui Senopati Wijaya di Halaman Barat',st:'BARU'}},
+      plr=null,plrMesh=null,ens=[],projs=[],parts=[],near=null,adlg=null,didx=0,keys={},joy={id:null,on:0,dx:0,dy:0,ox:0,oy:0},
+      interactables=[];
+
+  function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.opacity='1';setTimeout(function(){t.style.opacity='0'},2200)}
+
+  // --- 3D CHARACTER BUILDER ---
+  function createChar3D(cfg){
+    var g=new THREE.Group();
+
+    // Shadow disc
+    var shGeo=new THREE.CircleGeometry(0.95,18);
+    var shMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.42});
+    var sh=new THREE.Mesh(shGeo,shMat);
+    sh.rotation.x=-Math.PI/2;
+    sh.position.y=0.03;
+    g.add(sh);
+
+    // Legs
+    var legGeo=new THREE.BoxGeometry(0.32,0.85,0.34);
+    var legMat=new THREE.MeshStandardMaterial({color:cfg.pnt,roughness:0.8});
+    var legL=new THREE.Mesh(legGeo,legMat);legL.position.set(-0.24,0.42,0);legL.castShadow=true;
+    var legR=new THREE.Mesh(legGeo,legMat);legR.position.set(0.24,0.42,0);legR.castShadow=true;
+    g.add(legL);g.add(legR);
+
+    // Body / Tunic
+    var bodyGrp=new THREE.Group();
+    bodyGrp.position.y=1.35;
+    var tunGeo=new THREE.CylinderGeometry(0.42,0.52,1.1,12);
+    var tunMat=new THREE.MeshStandardMaterial({color:cfg.tun,roughness:0.6});
+    var tun=new THREE.Mesh(tunGeo,tunMat);tun.castShadow=true;
+    bodyGrp.add(tun);
+
+    // Gold Trim Sash
+    var sashGeo=new THREE.CylinderGeometry(0.45,0.54,0.22,12);
+    var sashMat=new THREE.MeshStandardMaterial({color:cfg.trm,metalness:0.6,roughness:0.3});
+    var sash=new THREE.Mesh(sashGeo,sashMat);sash.position.y=-0.35;
+    bodyGrp.add(sash);
+
+    // Head
+    var headGeo=new THREE.SphereGeometry(0.42,16,14);
+    var headMat=new THREE.MeshStandardMaterial({color:cfg.skn,roughness:0.65});
+    var head=new THREE.Mesh(headGeo,headMat);head.position.y=0.88;head.castShadow=true;
+    bodyGrp.add(head);
+
+    // Hair / Blangkon
+    var hairGeo=new THREE.SphereGeometry(0.44,16,12,0,Math.PI*2,0,Math.PI*0.58);
+    var hairMat=new THREE.MeshStandardMaterial({color:cfg.hr,roughness:0.85});
+    var hair=new THREE.Mesh(hairGeo,hairMat);hair.position.y=0.92;
+    bodyGrp.add(hair);
+
+    // Eyes (facing +Z local)
+    var eyeGeo=new THREE.BoxGeometry(0.08,0.08,0.06);
+    var eyeMat=new THREE.MeshBasicMaterial({color:0x111111});
+    var eyeL=new THREE.Mesh(eyeGeo,eyeMat);eyeL.position.set(-0.15,0.88,0.39);
+    var eyeR=new THREE.Mesh(eyeGeo,eyeMat);eyeR.position.set(0.15,0.88,0.39);
+    bodyGrp.add(eyeL);bodyGrp.add(eyeR);
+
+    // Crown if royal
+    if(cfg.cr){
+      var crGeo=new THREE.ConeGeometry(0.32,0.45,6);
+      var crMat=new THREE.MeshStandardMaterial({color:0xfacc15,metalness:0.8,roughness:0.2});
+      var cr=new THREE.Mesh(crGeo,crMat);cr.position.y=1.42;
+      bodyGrp.add(cr);
+    }
+
+    // Weapon Arm
+    var armGrp=new THREE.Group();
+    armGrp.position.set(0.58,0.35,0.1);
+    var armGeo=new THREE.BoxGeometry(0.24,0.7,0.24);
+    var arm=new THREE.Mesh(armGeo,headMat);arm.position.y=-0.25;
+    armGrp.add(arm);
+
+    if(cfg.wp){
+      var isStaff=cfg.wp==='Tongkat Sakti';
+      var wpGeo=new THREE.BoxGeometry(0.08,isStaff?2.1:1.35,0.14);
+      var wpMat=new THREE.MeshStandardMaterial({color:isStaff?0xd4af37:0xf1f5f9,metalness:0.85,roughness:0.15});
+      var wp=new THREE.Mesh(wpGeo,wpMat);
+      wp.position.set(0,-0.45,isStaff?0.15:0.45);
+      wp.rotation.x=isStaff?0.25:Math.PI/2.4;
+      armGrp.add(wp);
+      if(isStaff){
+        var orb=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,10),new THREE.MeshBasicMaterial({color:0x34d399}));
+        orb.position.set(0,0.65,0.35);
+        armGrp.add(orb);
+      }
+    }
+    bodyGrp.add(armGrp);
+
+    // Skill Aura Ring
+    var auraGeo=new THREE.RingGeometry(1.1,1.35,24);
+    var auraMat=new THREE.MeshBasicMaterial({color:cfg.st==='aditya'?0x38bdf8:(cfg.st==='ramayudha'?0xf8fafc:0x34d399),side:THREE.DoubleSide,transparent:true,opacity:0});
+    var aura=new THREE.Mesh(auraGeo,auraMat);
+    aura.rotation.x=-Math.PI/2;
+    aura.position.y=0.08;
+    g.add(aura);
+
+    g.add(bodyGrp);
+    g.userData={legL:legL,legR:legR,bodyGrp:bodyGrp,armGrp:armGrp,aura:aura,auraMat:auraMat};
+    return g;
+  }
+
+  // --- BUILD 3D AREA ---
+  function buildArea3D(id){
+    while(worldGrp.children.length>0){
+      var obj=worldGrp.children[0];
+      worldGrp.remove(obj);
+    }
+    interactables=[];
+    var a=AREAS[id];
+    scene.fog=new THREE.FogExp2(a.fogCol,0.011);
+    scene.background=new THREE.Color(a.fogCol);
+
+    // Sky Backdrop Cylinder using user's panoramic image
+    var skyTex=getTex(a.skyImg);
+    var skyGeo=new THREE.CylinderGeometry(125,125,68,32,1,true);
+    var skyMat=new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false});
+    var skyMesh=new THREE.Mesh(skyGeo,skyMat);
+    skyMesh.position.y=24;
+    worldGrp.add(skyMesh);
+
+    // Ground Floor with Subtle Tile Grid
+    var flrGeo=new THREE.PlaneGeometry(a.w,a.h);
+    var flrMat=new THREE.MeshStandardMaterial({color:a.floorCol,roughness:0.88,metalness:0.08});
+    var flr=new THREE.Mesh(flrGeo,flrMat);
+    flr.rotation.x=-Math.PI/2;
+    flr.receiveShadow=true;
+    worldGrp.add(flr);
+
+    var grid=new THREE.GridHelper(Math.max(a.w,a.h),Math.round(Math.max(a.w,a.h)/4),0xd4af37,0x000000);
+    grid.position.y=0.02;
+    grid.material.opacity=0.14;
+    grid.material.transparent=true;
+    worldGrp.add(grid);
+
+    // Royal Carpet Path
+    var carpGeo=new THREE.PlaneGeometry(7.5,a.h*0.86);
+    var carpMat=new THREE.MeshStandardMaterial({color:a.carpetCol,roughness:0.75});
+    var carp=new THREE.Mesh(carpGeo,carpMat);
+    carp.rotation.x=-Math.PI/2;
+    carp.position.y=0.03;
+    carp.receiveShadow=true;
+    worldGrp.add(carp);
+
+    // Cinematic Framed Murals (User Images on Palace Walls)
+    if(a.murals){
+      for(var m=0;m<a.murals.length;m++){
+        var mr=a.murals[m];
+        var mGrp=new THREE.Group();
+        mGrp.position.set(mr.x,mr.y,mr.z);
+        mGrp.rotation.y=mr.ry||0;
+
+        var frame=new THREE.Mesh(new THREE.BoxGeometry(mr.w+1.2,mr.h+1.2,0.4),new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.7,roughness:0.25}));
+        mGrp.add(frame);
+
+        var picMat=new THREE.MeshBasicMaterial({map:getTex(mr.img)});
+        var pic=new THREE.Mesh(new THREE.PlaneGeometry(mr.w,mr.h),picMat);
+        pic.position.z=0.25;
+        mGrp.add(pic);
+        worldGrp.add(mGrp);
+      }
+    }
+
+    // 3D Walls, Pillars, Ponds, Throne
+    for(var i=0;i<a.walls.length;i++){
+      var w=a.walls[i];
+      var col=w.t==='pond'?0x0ea5e9:(w.t==='throne'?0x92400e:(w.t==='pillar'?0x574332:0x3b2c20));
+      var mat=new THREE.MeshStandardMaterial({
+        color:col,
+        roughness:w.t==='pond'?0.15:0.8,
+        metalness:w.t==='pond'?0.6:0.15
+      });
+      var mesh=new THREE.Mesh(new THREE.BoxGeometry(w.w,w.h,w.d),mat);
+      mesh.position.set(w.x,w.h/2,w.z);
+      mesh.castShadow=w.t!=='pond';
+      mesh.receiveShadow=true;
+      worldGrp.add(mesh);
+
+      if(w.t==='pillar'||w.t==='throne'){
+        var cap=new THREE.Mesh(new THREE.BoxGeometry(w.w+0.6,0.4,w.d+0.6),new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.75,roughness:0.2}));
+        cap.position.set(w.x,w.h+0.2,w.z);
+        worldGrp.add(cap);
+      }
+    }
+
+    // 3D Objects (NPCs, Chests, Levers, Portals)
+    for(var j=0;j<a.objs.length;j++){
+      var o=a.objs[j];
+      var mesh3d=null;
+      if(o.k==='npc'){
+        mesh3d=createChar3D(o);
+        mesh3d.position.set(o.x,0,o.z);
+      }else if(o.k==='chest'){
+        mesh3d=new THREE.Group();
+        var base=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,1.2),new THREE.MeshStandardMaterial({color:chests[o.id]?0x44403c:0x92400e,roughness:0.6}));
+        base.position.y=0.55;base.castShadow=true;
+        var band=new THREE.Mesh(new THREE.BoxGeometry(1.88,0.2,1.28),new THREE.MeshStandardMaterial({color:0xfacc15,metalness:0.8,roughness:0.2}));
+        band.position.y=0.85;
+        mesh3d.add(base);mesh3d.add(band);
+        mesh3d.position.set(o.x,0,o.z);
+      }else if(o.k==='lever'){
+        mesh3d=new THREE.Group();
+        var ped=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.8,0.6),new THREE.MeshStandardMaterial({color:0x57534e,roughness:0.8}));
+        ped.position.y=0.9;ped.castShadow=true;
+        var gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.45),new THREE.MeshStandardMaterial({color:secret?0x10b981:0xf59e0b,emissive:secret?0x059669:0xb45309}));
+        gem.position.y=2.2;
+        mesh3d.add(ped);mesh3d.add(gem);
+        mesh3d.position.set(o.x,0,o.z);
+      }else{
+        // Glowing Portal Archway
+        mesh3d=new THREE.Group();
+        var ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,0.22,10,24,Math.PI),new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.8,roughness:0.2}));
+        ring.position.y=2.2;
+        var field=new THREE.Mesh(new THREE.CircleGeometry(2.1,20,0,Math.PI),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:0.26,side:THREE.DoubleSide}));
+        field.position.y=2.2;
+        mesh3d.add(ring);mesh3d.add(field);
+        mesh3d.position.set(o.x,0,o.z);
+        if(o.k==='sdoor'&&!secret)mesh3d.visible=false;
+      }
+      worldGrp.add(mesh3d);
+      interactables.push({data:o,mesh:mesh3d});
+    }
+  }
+
+  function goArea(id,sx,sz){
+    var a=AREAS[id];if(!a)return;
+    areaId=id;
+    plr.x=sx;plr.z=sz;
+    projs.forEach(function(p){worldGrp.remove(p.mesh)});projs=[];
+    parts.forEach(function(pt){worldGrp.remove(pt.mesh)});parts=[];
+
+    buildArea3D(id);
+
+    if(!plrMesh){
+      plrMesh=createChar3D(plr.h);
+      scene.add(plrMesh);
+    }
+    plrMesh.position.set(plr.x,0,plr.z);
+
+    ens=a.spawns.filter(function(s){return!dead[s.id]}).map(function(s){
+      var eGrp=new THREE.Group();
+      var r=s.boss?2.1:1.05;
+      var body=new THREE.Mesh(
+        s.dum?new THREE.CylinderGeometry(0.65,0.75,2.4,12):new THREE.SphereGeometry(r,16,14),
+        new THREE.MeshStandardMaterial({color:s.col,roughness:0.5,metalness:0.3})
+      );
+      body.position.y=s.dum?1.2:r;
+      body.castShadow=true;
+      eGrp.add(body);
+
+      if(s.boss){
+        var crown=new THREE.Mesh(new THREE.ConeGeometry(0.9,1.2,6),new THREE.MeshStandardMaterial({color:0xc084fc,emissive:0x7e22ce}));
+        crown.position.y=r*2+0.5;
+        eGrp.add(crown);
+      }
+
+      // 3D HP Bar above enemy
+      var hpBg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.26),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide}));
+      hpBg.position.y=s.boss?5.2:2.8;
+      var hpFg=new THREE.Mesh(new THREE.PlaneGeometry(2.1,0.2),new THREE.MeshBasicMaterial({color:0xef4444,side:THREE.DoubleSide}));
+      hpFg.position.set(0,s.boss?5.2:2.8,0.02);
+      eGrp.add(hpBg);eGrp.add(hpFg);
+
+      eGrp.position.set(s.x,0,s.z);
+      worldGrp.add(eGrp);
+      return{id:s.id,dum:!!s.dum,boss:!!s.boss,name:s.name,x:s.x,z:s.z,mhp:s.hp,hp:s.hp,dmg:s.dmg,spd:s.spd,g:s.g,col:s.col,r:r,at:.8,st:2.4,fl:0,mesh:eGrp,body:body,hpFg:hpFg};
+    });
+
+    toast('MEMASUKI: '+a.title);
+    hud();
+    save(true);
+  }
+
+  function save(silent){
+    if(!plr)return;
+    try{
+      localStorage.setItem(KEY,JSON.stringify({h:selHero,a:areaId,x:Math.round(plr.x*10)/10,z:Math.round(plr.z*10)/10,hp:plr.hp,en:Math.round(plr.en),g:gold,l:lvl,c:chests,s:secret,d:dead,q:quests}));
+      if(!silent)toast('DISIMPAN!');
+    }catch(e){
+      console.error('Gagal menyimpan permainan:',e);
+      if(!silent)toast('SIMPANAN GAGAL!');
+    }
+  }
+  function hasSave(){try{return!!localStorage.getItem(KEY)}catch(e){return false}}
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(!raw)return false;
+      var d=JSON.parse(raw);
+      if(!d||typeof d!=='object')return false;
+
+      selHero=HEROES[d.h]?d.h:'aditya';
+      gold=typeof d.g==='number'&&isFinite(d.g)?Math.max(0,d.g):30;
+      lvl=typeof d.l==='number'&&isFinite(d.l)?Math.max(1,d.l):1;
+      chests=d.c&&typeof d.c==='object'?d.c:{};
+      secret=d.s?1:0;
+      dead=d.d&&typeof d.d==='object'?d.d:{};
+
+      if(
+        d.q && typeof d.q==='object' &&
+        d.q.main && typeof d.q.main.t==='string' && typeof d.q.main.d==='string' && typeof d.q.main.st==='string' &&
+        d.q.side && typeof d.q.side.t==='string' && typeof d.q.side.d==='string' && typeof d.q.side.st==='string'
+      ){
+        quests={
+          main:{t:d.q.main.t,d:d.q.main.d,st:d.q.main.st},
+          side:{t:d.q.side.t,d:d.q.side.d,st:d.q.side.st}
+        };
+      }
+
+      initPlr(selHero);
+      if(lvl>1){plr.mhp+=(lvl-1)*20;plr.bdmg+=(lvl-1)*10}
+
+      plr.hp=Math.max(15,Math.min(plr.mhp,typeof d.hp==='number'&&isFinite(d.hp)?d.hp:plr.mhp));
+      plr.en=Math.max(0,Math.min(plr.men,typeof d.en==='number'&&isFinite(d.en)?d.en:plr.men));
+
+      var savedArea=AREAS[d.a]?d.a:'keraton';
+      var targetArea=AREAS[savedArea];
+      var halfW=targetArea.w/2-4,halfH=targetArea.h/2-4;
+      var sx=Number.isFinite(d.x)?d.x:0;
+      var sz=Number.isFinite(d.z)?d.z:0;
+      sx=Math.max(-halfW,Math.min(halfW,sx));
+      sz=Math.max(-halfH,Math.min(halfH,sz));
+
+      goArea(savedArea,sx,sz);
+      toast('PERMAINAN DISAMBUNG');
+      return true;
+    }catch(e){
+      console.error('Ralat memuatkan simpanan:',e);
+      return false;
+    }
+  }
+
+  function initPlr(k){
+    var h=HEROES[k];
+    if(plrMesh){scene.remove(plrMesh);plrMesh=null}
+    plr={x:0,z:12,r:0.9,rot:Math.PI,wc:0,mv:0,acd:0,aan:0,san:0,dcd:0,dtm:0,inv:0,bdmg:0,hp:h.hp,mhp:h.hp,en:100,men:100,spd:h.spd,h:h};
+  }
+
+  function newGame(){
+    gold=30;lvl=1;chests={};secret=0;dead={};
+    quests={main:{t:'Ancaman King Ular Hitam',d:'Hadap Raja Malwapati di Singgahsana',st:'BARU'},side:{t:'Ujian Pendekar Istana',d:'Temui Senopati Wijaya di Halaman Barat',st:'BARU'}};
+    initPlr(selHero);goArea('keraton',0,12);
+  }
+
+  function chkQuest(){
+    var completed=false;
+    if(quests.main.st==='AKTIF'&&dead.boss_ular){
+      quests.main.st='SELESAI';quests.main.d='Selesai! King Ular Hitam tewas (+100 Emas)';gold+=100;completed=true;toast('MISI UTAMA SELESAI!');
+    }
+    if(quests.side.st==='AKTIF'&&dead.patung){
+      quests.side.st='SELESAI';quests.side.d='Selesai! Latihan pendekar berjaya (+35 Emas)';gold+=35;completed=true;toast('MISI LATIHAN SELESAI!');
+    }
+    hud();
+    if(completed)save(true);
+  }
+
+  function hud(){
+    if(!plr)return;var a=AREAS[areaId];
+    document.getElementById('h-name').textContent=plr.h.name;document.getElementById('h-wp').textContent=plr.h.wp;
+    document.getElementById('hp').style.width=Math.max(0,plr.hp/plr.mhp*100)+'%';
+    document.getElementById('en').style.width=Math.max(0,plr.en/plr.men*100)+'%';
+    document.getElementById('h-gold').textContent=gold;document.getElementById('h-lvl').textContent=lvl;
+    var aq=quests.main.st!=='SELESAI'?quests.main:quests.side;
+    document.getElementById('q-title').textContent=aq.t;document.getElementById('q-desc').textContent=aq.d;
+    document.getElementById('z-name').textContent=a.title;
+    var boss=null;for(var j=0;j<ens.length;j++)if(ens[j].boss){boss=ens[j];break}
+    var bw=document.getElementById('boss-wrap');
+    if(boss){bw.style.display='block';var p=Math.max(0,Math.round(boss.hp/boss.mhp*100));document.getElementById('boss-hp').style.width=p+'%';document.getElementById('bhp-txt').textContent=p+'%'}
+    else bw.style.display='none';
+  }
+
+  function hitWorld(nx,nz,r){
+    var a=AREAS[areaId],hw=a.w/2-1.5,hh=a.h/2-1.5;
+    if(nx-r<-hw||nx+r>hw||nz-r<-hh||nz+r>hh)return true;
+    for(var i=0;i<a.walls.length;i++){
+      var w=a.walls[i];
+      var cx=Math.max(w.x-w.w/2,Math.min(nx,w.x+w.w/2));
+      var cz=Math.max(w.z-w.d/2,Math.min(nz,w.z+w.d/2));
+      if(dist(nx-cx,nz-cz)<r)return true;
+    }
+    for(var j=0;j<a.objs.length;j++){
+      var o=a.objs[j];if(!o.s)continue;
+      if(dist(nx-o.x,nz-o.z)<r+o.r-0.2)return true;
+    }
+    return false;
+  }
+
+  function spawnParticles3D(x,y,z,col,cnt){
+    for(var i=0;i<cnt;i++){
+      var ang=Math.PI*2*i/cnt;
+      var m=new THREE.Mesh(new THREE.SphereGeometry(0.22,6,6),new THREE.MeshBasicMaterial({color:col}));
+      m.position.set(x,y,z);
+      worldGrp.add(m);
+      parts.push({mesh:m,vx:Math.cos(ang)*12,vy:3+Math.random()*4,vz:Math.sin(ang)*12,l:0.45});
+    }
+  }
+
+  function dodge(){
+    if(state!=='EXPLORE'||modalOpen||plr.dcd>0)return;
+    plr.dcd=.95;plr.dtm=.18;plr.inv=.36;
+    spawnParticles3D(plr.x,0.6,plr.z,0x60a5fa,10);
+    toast('ELAK!');
+  }
+
+  function attack(){
+    if(state!=='EXPLORE'||modalOpen||plr.acd>0)return;
+    plr.acd=plr.h.cd;plr.aan=.24;
+    var dmg=plr.h.dmg+plr.bdmg,ne=null,bd=18;
+    for(var i=0;i<ens.length;i++){var d=dist(ens[i].x-plr.x,ens[i].z-plr.z);if(d<bd){bd=d;ne=ens[i]}}
+    if(ne)plr.rot=Math.atan2(ne.x-plr.x,ne.z-plr.z);
+
+    var fx=Math.sin(plr.rot),fz=Math.cos(plr.rot);
+    if(plr.h.rng){
+      var pm=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,10),new THREE.MeshBasicMaterial({color:0xf472b6}));
+      pm.position.set(plr.x+fx*1.2,1.3,plr.z+fz*1.2);
+      worldGrp.add(pm);
+      projs.push({fp:1,mesh:pm,vx:fx*28,vz:fz*28,r:0.55,dmg:dmg,l:.8});
+    }else{
+      var rch=plr.h.st==='ramayudha'?5.4:4.6;
+      spawnParticles3D(plr.x+fx*2.2,1.2,plr.z+fz*2.2,0xfacc15,6);
+      for(var j=0;j<ens.length;j++){
+        var e=ens[j],dx=e.x-plr.x,dz=e.z-plr.z,d2=dist(dx,dz);
+        if(d2<=rch+e.r){
+          var ag=Math.atan2(dx,dz),df=Math.abs(ag-plr.rot);
+          if(df>Math.PI)df=2*Math.PI-df;
+          if(df<=1.4)dmgEn(e,dmg);
+        }
+      }
+    }
+  }
+
+  function skill(){
+    if(state!=='EXPLORE'||modalOpen||plr.en<35)return;
+    plr.en-=35;plr.san=0.8;var b=plr.bdmg;hud();
+    var col=plr.h.st==='aditya'?0x38bdf8:(plr.h.st==='ramayudha'?0xf8fafc:0x34d399);
+    spawnParticles3D(plr.x,1.0,plr.z,col,22);
+    if(plr.h.st==='aditya'){
+      toast('JURUS PETIR!');
+      for(var j=0;j<ens.length;j++)if(dist(ens[j].x-plr.x,ens[j].z-plr.z)<=9.5+ens[j].r)dmgEn(ens[j],56+b);
+    }else if(plr.h.st==='ramayudha'){
+      toast('AJI GUNTUR SETA!');
+      for(var k=0;k<ens.length;k++)if(dist(ens[k].x-plr.x,ens[k].z-plr.z)<=9.2+ens[k].r)dmgEn(ens[k],72+b);
+    }else{
+      toast('SIHIR ULAR PURBA!');
+      plr.hp=Math.min(plr.mhp,plr.hp+25);hud();
+      for(var s=-2;s<=2;s++){
+        var pa=plr.rot+s*0.24,fx=Math.sin(pa),fz=Math.cos(pa);
+        var pm=new THREE.Mesh(new THREE.SphereGeometry(0.48,10,10),new THREE.MeshBasicMaterial({color:0x10b981}));
+        pm.position.set(plr.x,1.3,plr.z);
+        worldGrp.add(pm);
+        projs.push({fp:1,mesh:pm,vx:fx*26,vz:fz*26,r:0.65,dmg:38+b,l:.9});
+      }
+    }
+  }
+
+  function dmgEn(e,d){
+    e.hp-=d;e.fl=.16;
+    spawnParticles3D(e.x,1.2,e.z,0xfca5a5,6);
+    if(e.boss)hud();
+  }
+  function dmgPlr(d){
+    if(plr.inv>0)return;
+    plr.hp=Math.max(0,plr.hp-d);plr.inv=.7;
+    spawnParticles3D(plr.x,1.2,plr.z,0xef4444,8);
+    hud();
+    if(plr.hp<=0){
+      state='OVER';
+      document.getElementById('hud').style.display='none';
+      document.getElementById('b-rsave').style.display=hasSave()?'inline-block':'none';
+      document.getElementById('over').style.display='flex';
+    }
+  }
+
+  function interact(){
+    if(state!=='EXPLORE'||modalOpen||!near)return;
+    if((near.k==='door'||near.k==='sdoor')&&near.to){goArea(near.to,near.tx,near.tz);return}
+    adlg=near;didx=0;state='DIALOG';document.getElementById('tctrl').style.display='none';renderDlg();
+  }
+
+  function renderDlg(){
+    var box=document.getElementById('dlg'),chEl=document.getElementById('choices'),imgEl=document.getElementById('d-img');
+    document.getElementById('d-spk').textContent=adlg.name;document.getElementById('d-role').textContent=adlg.role;chEl.innerHTML='';
+    if(adlg.img){imgEl.src=adlg.img;imgEl.style.display='block'}else{imgEl.style.display='none'}
+    if(adlg.k==='chest'&&chests[adlg.id]){
+      document.getElementById('d-txt').textContent='Peti ini sudah kosong.';
+      var b=document.createElement('button');b.className='cbtn';b.textContent='Tutup';b.onclick=closeDlg;chEl.appendChild(b);
+      box.style.display='flex';return;
+    }
+    var nd=adlg.dlg[didx];document.getElementById('d-txt').textContent=nd.txt;
+    if(nd.heal){plr.hp=plr.mhp;plr.en=plr.men;hud()}
+    for(var i=0;i<nd.ch.length;i++){(function(ch){
+      var btn=document.createElement('button');btn.className='cbtn';btn.textContent=ch.l;
+      btn.onclick=function(){
+        if(nd.gold&&!chests[adlg.id]){chests[adlg.id]=1;gold+=nd.gold;hud();save(true)}
+        if(ch.act==='q_main'&&quests.main.st==='BARU'){quests.main.st='AKTIF';quests.main.d='Tewaskan King Ular Hitam di Candi Batu';chkQuest();toast('MISI UTAMA DITERIMA')}
+        else if(ch.act==='q_side'&&quests.side.st==='BARU'){quests.side.st='AKTIF';quests.side.d='Hancurkan Patung Kayu di Halaman Barat';chkQuest();toast('MISI LATIHAN DITERIMA')}
+        else if(ch.act==='upg'){if(gold>=45){gold-=45;lvl++;plr.bdmg+=10;plr.mhp+=20;plr.hp=plr.mhp;hud();save(true);didx=ch.n;renderDlg();return}else{document.getElementById('d-txt').textContent='Emas tidak cukup (45 Emas).';chEl.innerHTML='';var b=document.createElement('button');b.className='cbtn';b.textContent='Baik';b.onclick=closeDlg;chEl.appendChild(b);return}}
+        else if(ch.act==='jamu'){if(gold>=20){gold-=20;plr.hp=plr.mhp;plr.en=plr.men;hud();save(true);didx=ch.n;renderDlg();return}else{document.getElementById('d-txt').textContent='Emas tidak cukup (20 Emas).';chEl.innerHTML='';var b=document.createElement('button');b.className='cbtn';b.textContent='Baik';b.onclick=closeDlg;chEl.appendChild(b);return}}
+        if(nd.act==='secret'&&!secret){
+          secret=1;
+          for(var k=0;k<interactables.length;k++)if(interactables[k].data.id==='p_rahsia')interactables[k].mesh.visible=true;
+          save(true);toast('LALUAN RAHSIA TERBUKA!');
+        }
+        if(ch.n===-1)closeDlg();else{didx=ch.n;renderDlg()}
+      };chEl.appendChild(btn);
+    })(nd.ch[i])}
+    box.style.display='flex';
+  }
+  function closeDlg(){
+    document.getElementById('dlg').style.display='none';
+    document.getElementById('tctrl').style.display='flex';
+    adlg=null;state='EXPLORE';save(true);
+  }
+
+  var last=performance.now();
+  function update(dt){
+    if(state!=='EXPLORE'||modalOpen)return;
+    var a=AREAS[areaId];
+    if(plr.acd>0)plr.acd=Math.max(0,plr.acd-dt);if(plr.aan>0)plr.aan=Math.max(0,plr.aan-dt);
+    if(plr.san>0)plr.san=Math.max(0,plr.san-dt);if(plr.dcd>0)plr.dcd=Math.max(0,plr.dcd-dt);
+    if(plr.dtm>0)plr.dtm=Math.max(0,plr.dtm-dt);if(plr.inv>0)plr.inv=Math.max(0,plr.inv-dt);
+    if(plr.en<plr.men)plr.en=Math.min(plr.men,plr.en+dt*8);
+
+    var mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+    var mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+    if(joy.on){mx=joy.dx;mz=joy.dy}
+    var mag=dist(mx,mz);
+    if(mag>.08){
+      plr.mv=1;
+      var nx=mx/Math.max(1,mag),nz=mz/Math.max(1,mag);
+      plr.rot=Math.atan2(nx,nz);
+      var sp=plr.dtm>0?plr.spd*2.3:plr.spd,vx=nx*sp*dt,vz=nz*sp*dt;
+      if(!hitWorld(plr.x+vx,plr.z,plr.r))plr.x+=vx;
+      if(!hitWorld(plr.x,plr.z+vz,plr.r))plr.z+=vz;
+      plr.wc+=dt*13;
+    }else{plr.mv=0;plr.wc=0}
+
+    // Animate 3D Player
+    if(plrMesh){
+      plrMesh.position.set(plr.x,0,plr.z);
+      plrMesh.rotation.y=plr.rot;
+      plrMesh.visible=!(plr.inv>0&&Math.floor(plr.inv*20)%2===0);
+      var ud=plrMesh.userData;
+      var sw=plr.mv?Math.sin(plr.wc)*0.55:0;
+      ud.legL.rotation.x=sw;
+      ud.legR.rotation.x=-sw;
+      ud.bodyGrp.position.y=1.35+(plr.mv?Math.abs(Math.sin(plr.wc))*0.08:0);
+      ud.armGrp.rotation.x=plr.aan>0?-Math.sin(plr.aan*16)*1.8:-sw*0.4;
+      if(plr.san>0){
+        ud.auraMat.opacity=plr.san;
+        var sc=1+(0.8-plr.san)*5;
+        ud.aura.scale.set(sc,sc,1);
+      }else{ud.auraMat.opacity=0}
+    }
+    plrLight.position.set(plr.x,4.5,plr.z);
+
+    // Smooth 3D Follow Camera
+    var camOffY=camMode===0?16:28;
+    var camOffZ=camMode===0?19:14;
+    var tx=plr.x,ty=camOffY,tz=plr.z+camOffZ;
+    camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*7);
+    camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*7);
+    camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*7);
+    camera.lookAt(plr.x,1.4,plr.z-1.5);
+
+    // Enemies 3D
+    for(var i=ens.length-1;i>=0;i--){
+      var e=ens[i];
+      if(e.fl>0){e.fl=Math.max(0,e.fl-dt);e.body.material.emissive.setHex(0xffffff)}
+      else{e.body.material.emissive.setHex(0x000000)}
+
+      if(!e.dum){
+        var dx=plr.x-e.x,dz=plr.z-e.z,d2=dist(dx,dz),agr=e.boss?32:20;
+        if(d2<agr&&d2>e.r+plr.r+0.2){
+          var sx=dx/d2*e.spd*dt,sz=dz/d2*e.spd*dt;
+          if(!hitWorld(e.x+sx,e.z,e.r))e.x+=sx;
+          if(!hitWorld(e.x,e.z+sz,e.r))e.z+=sz;
+        }else if(d2<=e.r+plr.r+0.7){
+          e.at-=dt;if(e.at<=0){dmgPlr(e.dmg);e.at=e.boss?.9:1.05}
+        }
+        if(e.boss&&d2<34){
+          e.st-=dt;
+          if(e.st<=0){
+            e.st=2.5;
+            var ba=Math.atan2(dx,dz);
+            for(var s=-2;s<=2;s++){
+              var sa=ba+s*0.25;
+              var pm=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,10),new THREE.MeshBasicMaterial({color:0xa855f7}));
+              pm.position.set(e.x,1.4,e.z);
+              worldGrp.add(pm);
+              projs.push({fp:0,mesh:pm,vx:Math.sin(sa)*19,vz:Math.cos(sa)*19,r:0.65,dmg:18,l:2.4});
+            }
+          }
+        }
+      }
+      e.mesh.position.set(e.x,0,e.z);
+      var ratio=Math.max(0.01,e.hp/e.mhp);
+      e.hpFg.scale.x=ratio;
+      e.hpFg.lookAt(camera.position);
+
+      if(e.hp<=0){
+        dead[e.id]=1;gold+=e.g;
+        spawnParticles3D(e.x,1.2,e.z,0xfacc15,14);
+        toast('+'+e.g+' EMAS!');
+        worldGrp.remove(e.mesh);
+        ens.splice(i,1);
+        chkQuest();save(true);
+      }
+    }
+
+    // Projectiles 3D
+    for(var p=projs.length-1;p>=0;p--){
+      var pr=projs[p];
+      pr.mesh.position.x+=pr.vx*dt;pr.mesh.position.z+=pr.vz*dt;pr.l-=dt;
+      var px=pr.mesh.position.x,pz=pr.mesh.position.z;
+      if(pr.fp){
+        for(var ei=0;ei<ens.length;ei++)if(dist(ens[ei].x-px,ens[ei].z-pz)<ens[ei].r+pr.r){dmgEn(ens[ei],pr.dmg);pr.l=0;break}
+      }else if(dist(plr.x-px,plr.z-pz)<plr.r+pr.r){dmgPlr(pr.dmg);pr.l=0}
+      if(pr.l<=0){worldGrp.remove(pr.mesh);projs.splice(p,1)}
+    }
+
+    // Particles 3D
+    for(var pt=parts.length-1;pt>=0;pt--){
+      var pa=parts[pt];
+      pa.mesh.position.x+=pa.vx*dt;pa.mesh.position.y+=pa.vy*dt;pa.mesh.position.z+=pa.vz*dt;
+      pa.vy-=14*dt;pa.l-=dt;
+      if(pa.l<=0){worldGrp.remove(pa.mesh);parts.splice(pt,1)}
+    }
+
+    // Check Nearby Interactable
+    near=null;var bd2=3.6;
+    for(var oi=0;oi<a.objs.length;oi++){
+      var o=a.objs[oi];if(o.k==='sdoor'&&!secret)continue;
+      var ed=dist(plr.x-o.x,plr.z-o.z)-plr.r-(o.r||1.4);
+      if(ed<=bd2){bd2=ed;near=o}
+    }
+    var bi=document.getElementById('b-int'),nt=document.getElementById('near-tag');
+    if(near){bi.classList.add('on');nt.style.display='block';nt.textContent='[F] '+near.name}
+    else{bi.classList.remove('on');nt.style.display='none'}
+    hud();
+  }
+
+  function loop(now){
+    var dt=Math.min(.05,(now-last)/1000);last=now;
+    update(dt);
+    renderer.render(scene,camera);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // UI Event Bindings
+  if(hasSave())document.getElementById('b-cont').style.display='inline-block';
+  var cards=document.querySelectorAll('.hcard');
+  for(var ci=0;ci<cards.length;ci++)(function(cd){cd.onclick=function(){for(var j=0;j<cards.length;j++)cards[j].classList.remove('sel');cd.classList.add('sel');selHero=cd.getAttribute('data-h')}})(cards[ci]);
+  document.getElementById('b-new').onclick=function(){document.getElementById('start').style.display='none';document.getElementById('hud').style.display='flex';state='EXPLORE';newGame()};
+  document.getElementById('b-cont').onclick=function(){if(load()){document.getElementById('start').style.display='none';document.getElementById('hud').style.display='flex';state='EXPLORE'}};
+  document.getElementById('b-save').onclick=function(){save(false)};
+  document.getElementById('cam-btn').onclick=function(){camMode=camMode===0?1:0;toast(camMode===0?'KAMERA: DEKAT':'KAMERA: TINGGI')};
+  document.getElementById('b-qlog').onclick=function(){modalOpen=1;document.getElementById('qlist').innerHTML='<p style="margin:8px 0"><strong style="color:#f6dc8d">[UTAMA - '+quests.main.st+'] '+quests.main.t+'</strong><br><span style="font-size:13px;color:#cbbba0">'+quests.main.d+'</span></p><p style="margin:8px 0"><strong style="color:#6ee7b7">[SAMPINGAN - '+quests.side.st+'] '+quests.side.t+'</strong><br><span style="font-size:13px;color:#cbbba0">'+quests.side.d+'</span></p>';document.getElementById('qmodal').style.display='flex'};
+  document.getElementById('b-cq').onclick=function(){modalOpen=0;document.getElementById('qmodal').style.display='none'};
+  document.getElementById('b-rsave').onclick=function(){if(load()){document.getElementById('over').style.display='none';document.getElementById('hud').style.display='flex';state='EXPLORE'}};
+  document.getElementById('b-rnew').onclick=function(){document.getElementById('over').style.display='none';document.getElementById('hud').style.display='flex';state='EXPLORE';newGame()};
+
+  var jz=document.getElementById('joy'),jk=document.getElementById('knob');
+  function ujoy(cx,cy){var rx=cx-joy.ox,ry=cy-joy.oy,d=dist(rx,ry),cl=Math.min(d,36),ag=Math.atan2(ry,rx),kx=Math.cos(ag)*cl,ky=Math.sin(ag)*cl;jk.style.transform='translate('+kx+'px,'+ky+'px)';joy.dx=d>5?kx/36:0;joy.dy=d>5?ky/36:0}
+  jz.addEventListener('pointerdown',function(e){e.preventDefault();if(joy.id!==null)return;if(jz.setPointerCapture)jz.setPointerCapture(e.pointerId);var r=jz.getBoundingClientRect();joy.id=e.pointerId;joy.on=1;joy.ox=r.left+r.width/2;joy.oy=r.top+r.height/2;ujoy(e.clientX,e.clientY)});
+  jz.addEventListener('pointermove',function(e){if(e.pointerId===joy.id)ujoy(e.clientX,e.clientY)});
+  function rjoy(e){if(e.pointerId!==joy.id)return;joy.id=null;joy.on=0;joy.dx=0;joy.dy=0;jk.style.transform='translate(0,0)'}
+  jz.addEventListener('pointerup',rjoy);jz.addEventListener('pointercancel',rjoy);
+
+  document.getElementById('b-dodge').addEventListener('pointerdown',function(e){e.preventDefault();dodge()});
+  document.getElementById('b-int').addEventListener('pointerdown',function(e){e.preventDefault();interact()});
+  document.getElementById('b-atk').addEventListener('pointerdown',function(e){e.preventDefault();attack()});
+  document.getElementById('b-skill').addEventListener('pointerdown',function(e){e.preventDefault();skill()});
+  window.addEventListener('keydown',function(e){keys[e.code]=1;if(e.code==='KeyF')interact();if(e.code==='Space'){e.preventDefault();attack()}if(e.code==='KeyE')skill();if(e.code==='ShiftLeft'||e.code==='ShiftRight')dodge()});
+  window.addEventListener('keyup',function(e){keys[e.code]=0});
+})();
+</script>
+</body>
+</html>
